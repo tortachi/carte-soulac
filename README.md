@@ -1,12 +1,12 @@
-# Carte des locations à Soulac et L'Amélie, été 2027
+# Carte des locations à Soulac et alentours, été 2027
 
-Carte des locations de vacances à Soulac-sur-Mer et L'Amélie, avec les prix et les disponibilités par semaine.
+Carte des locations de vacances à Soulac-sur-Mer, au Verdon, à Grayan et à Montalivet, avec les prix et les disponibilités par semaine.
 
 **Voir la carte : https://tortachi.github.io/carte-soulac/**
 
 ## Données
 
-- Relevé du 24 décembre 2026, du 3 juillet au 4 septembre 2027.
+- Relevé des 24 et 25 décembre 2026, du 3 juillet au 4 septembre 2027.
 - Sources : Airbnb, AJP Immobilier, Côté Particuliers et Orpi.
 - Les prix et les disponibilités ne se mettent pas à jour tout seuls. Vérifiez toujours sur l'annonce avant de réserver.
 - Prix Airbnb : relevés pour 1, 2, 4, 6, 8 et 10 adultes, du samedi au samedi. Le reste est une estimation.

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Locations à Soulac et L'Amélie - été 2027</title>
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b4f5c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..750&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -75,9 +76,12 @@ header{padding:10px 12px 8px}h1{font-size:18px}.criteres{margin-top:8px}.boite b
 #filtres.ouvert{max-height:46vh;overflow:auto}header{max-height:100dvh;overflow:visible}.jours button{height:38px}input,select{font-size:16px}#max::placeholder{font-size:14px}
 .leaflet-top{margin-top:8px}.leaflet-control-zoom{display:none}#list .surcarte{display:block}
 #bascule{display:block;white-space:nowrap;position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:46px;padding:0 22px;border:0;border-radius:23px;background:var(--encre);color:#fff;font-weight:600;box-shadow:0 3px 12px #12303a66}
+
+.agenda-ouvert #bascule{display:none}
 #apercu{display:block;position:fixed;z-index:6;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:58vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 4px 24px #12303a80}
-.vue-liste #apercu{display:none}#apercu .fiche{border:0;background:#fff;box-shadow:none}#apercu .coeur{right:46px}
+.vue-liste #apercu,.agenda-ouvert #apercu{display:none}#apercu .fiche{border:0;background:#fff;box-shadow:none}#apercu .coeur{right:46px}
 #fermer{position:absolute;right:6px;top:4px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1;z-index:1}#apercu .nom{margin-right:88px}}
+@media(max-height:480px){.jours button{height:32px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <header><h1>Soulac et L'Amélie, été 2027</h1>
@@ -117,6 +121,10 @@ let sel=null,visibles=[],favSeuls=false;
 const num=x=>(x.n.match(/^(\d{3}) - /)||[])[1],ajp={};
 D.forEach((x,i)=>{x.i=i;x.id=x.u.split('?')[0];x.note=+(x.info.match(/note ([\d,]+)/)||[0,'0'])[1].replace(',','.');if(x.s==='AJP Immobilier'&&num(x))ajp[num(x)]=x});
 
+// Orpi et AJP : même endroit, même capacité et type compatible. Peut-être le même logement.
+const orpi=D.filter(x=>x.s==='Orpi'),agence=D.filter(x=>x.s==='AJP Immobilier'),jumeaux=(a,b)=>a.cap===b.cap&&Math.hypot((a.la-b.la)*111000,(a.lo-b.lo)*78000)<25&&!(/^Maison/.test(a.n)&&/appartement/i.test(b.n))&&!(/^(Appart|Studio)/.test(a.n)&&/maison|villa/i.test(b.n));
+orpi.forEach(x=>x.jum=agence.filter(y=>jumeaux(x,y)));agence.forEach(y=>y.jum=orpi.filter(x=>x.jum.includes(y)));
+
 /* Dates : les jours sont comptés depuis le 1er juillet 2027 ; les samedis tombent sur 2, 9, 16... */
 const J0=Date.UTC(2027,6,1),DERNIERE_ARRIVEE=61,DERNIER_JOUR=66,SAMEDIS=[...Array(9).keys()].map(k=>2+7*k);
 const jour=i=>new Date(J0+i*864e5),fmt=(i,o)=>jour(i).toLocaleDateString('fr-FR',{timeZone:'UTC',...o}),court=i=>fmt(i,{weekday:'short',day:'numeric',month:'short'});
@@ -135,6 +143,7 @@ const n=au-du,ferme=['','Calendrier fermé, à confirmer auprès de l\'agence'];
 if(x.des){const l=x.sem.length?x.sem.map(s=>s[1]).filter(v=>v!=null):x.pj?SAMEDIS.map(i=>val(x.pj,i)).filter(v=>v!=null):[];if(l.length)x.p=Math.min(...l);
 x.et=x.ferme?ferme:x.sem.length?['libre',x.sem.length===9?'Libre toutes les semaines de l\'été':x.sem.length>1?`${x.sem.length} semaines libres cet été`:'1 semaine libre cet été']:x.lj?['non','Aucune semaine libre en juillet-août']:x.s==='Orpi'?['','Dates 2027 à demander à l\'agence']:['','Disponibilité à demander au propriétaire'];return}
 if(x.w){if(n===7&&(du-2)%7===0){const k=(du-2)/7;x.p=x.w[k]??null;x.et=x.w1[k]==null?['non','Pas proposé à ces dates']:['libre','Libre à ces dates'];return}
+if(SAMEDIS.some((i,k)=>i>=du&&i+7<=au&&x.w1[k]==null)){x.et=['non','Une des semaines n\'est pas proposée'];return}
 let s=0;for(let i=du;i<au;i++){const v=x.w[Math.floor((i-2)/7)];if(v==null){s=null;break}s+=v/7}
 if(s!=null){x.p=Math.round(s);x.env=true}x.et=['','À vérifier sur Airbnb pour ces dates'];return}
 if(x.pj){x.p=total(x,du,au);if(n%7)x.env=true}
@@ -174,7 +183,7 @@ return `<article class="fiche${ouvert?' sel':''}" data-i="${x.i}"><button type="
 <p class="prix"><b>${x.p!=null&&x.des?'<small>dès</small> ':''}${x.env&&x.p!=null?'<small>environ</small> ':''}${prixTxt(x)}</b>${x.p==null?'':`<span>${x.des?'la semaine':au-du>1?`les ${au-du} nuits`:'la nuit'}, ${eur(parPers(x))} par personne</span>`}</p>
 <p class="faits"><span>${point(x)}${x.s}</span><span>${x.cap} personne${x.cap>1?'s':''}</span>${x.mer!=null?`<span>Océan à ${dist(x.mer)}</span>`:''}${x.ch?'<span>Chambre</span>':''}${x.note?`<span>Note ${x.note.toLocaleString('fr-FR')}/5</span>`:''}</p>
 <p class="etat ${c}">${t}</p>${x.alerte?`<p class="alerte">${esc(x.alerte)}</p>`:''}${x.est&&ouvert?'<p class="alerte">Tarif 2026, celui de 2027 n\'est pas encore publié.</p>':''}
-${ouvert?`${j?`<p class="alerte">Ce logement semble aussi loué par AJP ${j.des?'dès':'à'} ${eur(j.p)}, plus ${esc(j.frais)} et la taxe de séjour. <a href="${esc(j.u)}" target="_blank" rel="noopener">Voir chez AJP</a></p>`:''}${x.sem.length?`<p class="titre-sem">Semaines libres, du samedi au samedi</p><div class="semaines">${x.sem.map(([i,p])=>`<button type="button" data-sem="${i}" aria-pressed="${du===i&&au===i+7}">${fmt(i,{day:'numeric',month:'short'})} au ${fmt(i+7,{day:'numeric',month:'short'})}<b>${p==null?'à vérifier':eur(p)}</b></button>`).join('')}</div>`:''}<div class="detail"><dl>${l.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><a class="lien" href="${esc(lien(x))}" target="_blank" rel="noopener">Voir l'annonce sur ${x.s==='AJP Immobilier'?'AJP':x.s}</a><button type="button" class="surcarte">Voir sur la carte</button></div>`:''}</article>`};
+${ouvert?`${j?`<p class="alerte">Ce logement semble aussi loué par AJP ${j.des?'dès':'à'} ${eur(j.p)}, plus ${esc(j.frais)} et la taxe de séjour. <a href="${esc(j.u)}" target="_blank" rel="noopener">Voir chez AJP</a></p>`:''}${x.jum?.length?`<p class="alerte">${x.s==='Orpi'?'AJP':'Orpi'} loue aussi, au même endroit et pour ${x.cap} personnes : ${x.jum.map(y=>`<a href="${esc(y.u)}" target="_blank" rel="noopener">${esc(y.n)}</a>`).join(' ; ')}. C'est peut-être le même logement : comparez les photos et les prix.</p>`:''}${x.sem.length?`<p class="titre-sem">Semaines libres, du samedi au samedi</p><div class="semaines">${x.sem.map(([i,p])=>`<button type="button" data-sem="${i}" aria-pressed="${du===i&&au===i+7}">${fmt(i,{day:'numeric',month:'short'})} au ${fmt(i+7,{day:'numeric',month:'short'})}<b>${p==null?'à vérifier':eur(p)}</b></button>`).join('')}</div>`:''}<div class="detail"><dl>${l.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><a class="lien" href="${esc(lien(x))}" target="_blank" rel="noopener">Voir l'annonce sur ${x.s==='AJP Immobilier'?'AJP':x.s}</a><button type="button" class="surcarte">Voir sur la carte</button></div>`:''}</article>`};
 
 /* Filtres et liste */
 $('src').insertAdjacentHTML('beforeend',Object.entries(COL).map(([s,c])=>`<label><input type="checkbox" class="sc" value="${s}" checked><span class="point" style="background:${c}"></span>${s}</label>`).join(''));
@@ -226,7 +235,7 @@ $('tmois').textContent=fmt(p,{month:'long',year:'numeric'});$('avant').disabled=
 $('jours').innerHTML='<span></span>'.repeat(dec)+[...Array(nbj).keys()].map(k=>{const i=p+k,off=i>(ta==null?DERNIERE_ARRIVEE:DERNIER_JOUR);return `<button type="button" data-j="${i}" ${off?'disabled':''} class="${i===a||i===b?'bout':b!=null&&i>a&&i<b?'entre':''}" aria-pressed="${i===a||i===b}" aria-label="${fmt(i,{weekday:'long',day:'numeric',month:'long'})}">${k+1}</button>`}).join('');
 $('aide').textContent=ta==null?'Choisissez le jour d\'arrivée. L\'été, la plupart des locations vont du samedi au samedi.':`Arrivée ${fmt(ta,{weekday:'long',day:'numeric',month:'long'})}. Choisissez le jour de départ.`;
 $('sept').disabled=ta==null||ta+7>DERNIER_JOUR;$('sansdates').disabled=du==null&&ta==null}
-const ouvrirAgenda=o=>{$('agenda').hidden=!o;$('dates').setAttribute('aria-expanded',o);ta=null;if(o){filtresOuverts(false);mois=du==null?6:jour(du).getUTCMonth();agenda()}};
+const ouvrirAgenda=o=>{document.body.classList.toggle('agenda-ouvert',o);$('agenda').hidden=!o;$('dates').setAttribute('aria-expanded',o);ta=null;if(o){filtresOuverts(false);mois=du==null?6:jour(du).getUTCMonth();agenda()}};
 const filtresOuverts=o=>{$('filtres').classList.toggle('ouvert',o);$('plus').setAttribute('aria-expanded',o)};
 const finir=(a,b)=>{poser(a,b);ouvrirAgenda(false);$('dates').focus({preventScroll:true})};
 $('dates').onclick=()=>ouvrirAgenda($('agenda').hidden);$('avant').onclick=()=>{mois--;agenda()};$('apres').onclick=()=>{mois++;agenda()};
@@ -236,13 +245,13 @@ const pas=d=>{const v=nb()+d;$('cap').value=v>0?Math.min(v,30):'';dessiner()};$(
 document.querySelector('header').addEventListener('input',()=>{dessiner();apercu()});$('tri').onchange=()=>{dessiner();$('panneau').scrollTop=0};$('zone').onchange=dessiner;
 $('fav').onclick=()=>{favSeuls=!favSeuls;recu='';dessiner()};
 const cleFav=x=>x.id.match(/(\d{6,}-\d+|\d{5,})/)[1];
-$('partager').onclick=async()=>{const url=location.href.split('#')[0]+'#favoris='+D.filter(x=>favs.has(x.id)).map(cleFav).join(',');
+$('partager').onclick=async()=>{const url=location.href.split('#')[0]+'#favoris='+D.filter(x=>favs.has(x.id)).map(cleFav).join(',')+(du!=null?`&dates=${du}-${au}`:'')+(nb()&&D.every(x=>!favs.has(x.id)||(x.cap>=nb()&&nb()>=(x.mini||0)))?'&voyageurs='+nb():'');
 try{if(navigator.share&&mobile.matches)await navigator.share({title:'Nos favoris à Soulac',url});else{await navigator.clipboard.writeText(url);$('partager').textContent='Lien copié';setTimeout(()=>$('partager').textContent='Partager mes favoris',2500)}}catch(e){if(e.name!=='AbortError')prompt('Copiez ce lien :',url)}};
 $('plus').onclick=()=>{const o=!$('filtres').classList.contains('ouvert');if(o)ouvrirAgenda(false);filtresOuverts(o)};
 $('bascule').onclick=()=>{const l=document.body.classList.contains('vue-liste');if(l&&!sel&&history.state?.vue)history.back();else basculer(!l)};$('effacer').onclick=raz;
 const c=store.get('soulac-criteres-3',null);if(c){for(const i of['cap','max','dispo','typ','mer','tri'])if(c[i]!=null)$(i).value=c[i];if(c.src)document.querySelectorAll('.sc').forEach(e=>e.checked=c.src.includes(e.value))}
-const lireLien=()=>{const h=location.hash.match(/^#favoris=([\d,-]+)$/);if(!h)return;const ids=h[1].split(','),l=D.filter(x=>ids.includes(cleFav(x)));history.replaceState(null,'',location.pathname+location.search);if(!l.length)return;
-l.forEach(x=>favs.add(x.id));store.set('soulac-favoris',[...favs]);raz();favSeuls=true;$('dispo').value='tout';recu=l.length>1?`${l.length} logements reçus et ajoutés à vos favoris.`:'1 logement reçu et ajouté à vos favoris.';$('info').textContent=recu;$('info').hidden=false;if(mobile.matches)basculer(true)};
+const lireLien=()=>{const h=location.hash.match(/^#favoris=([\d,-]+)(?:&dates=(\d+)-(\d+))?(?:&voyageurs=(\d+))?$/);if(!h)return;const ids=h[1].split(','),l=D.filter(x=>ids.includes(cleFav(x)));history.replaceState(null,'',location.pathname+location.search);if(!l.length)return;
+l.forEach(x=>favs.add(x.id));store.set('soulac-favoris',[...favs]);const a=+h[2],b=+h[3],ok=h[2]&&a<b&&a<=DERNIERE_ARRIVEE&&b<=DERNIER_JOUR;raz();favSeuls=true;$('dispo').value='tout';if(h[4])$('cap').value=Math.min(+h[4],30)||'';if(ok)poser(a,b);recu=l.length>1?`${l.length} logements reçus et ajoutés à vos favoris.`:'1 logement reçu et ajouté à vos favoris.';$('info').textContent=recu;$('info').hidden=false;if(mobile.matches)basculer(true)};
 new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
 if(c&&Number.isInteger(c.du)&&Number.isInteger(c.au)&&c.du>=0&&c.du<c.au&&c.au<=DERNIER_JOUR)poser(c.du,c.au);else{libDates();dessiner()}lireLien();if(favSeuls)dessiner();
 </script></body></html>

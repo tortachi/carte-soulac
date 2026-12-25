@@ -10,6 +10,7 @@ Carte des locations de vacances à Soulac-sur-Mer et L'Amélie, avec les prix et
 - Sources : Airbnb, AJP Immobilier, Côté Particuliers et Orpi.
 - Les prix et les disponibilités ne se mettent pas à jour tout seuls. Vérifiez toujours sur l'annonce avant de réserver.
 - Prix Airbnb : relevés pour 1, 2, 4, 6, 8 et 10 adultes, du samedi au samedi. Le reste est une estimation.
+- Leboncoin, Abritel et d'autres sites ne se laissent pas relever : le bouton « Ajouter une annonce » permet de compléter la carte.
 - Orpi ne publie pas encore ses prix ni ses dates 2027.
 
 ## Fonctionnement

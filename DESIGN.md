@@ -50,11 +50,13 @@ Police : `"Bricolage Grotesque", system-ui, sans-serif`. Base : 15px / 1.4. Troi
 - **Champ** : hauteur 44px, rayon 8px, 16px sur mobile (évite le zoom sur iPhone).
 - **Fiche** : liste à plat séparée par `--trait` ; sélection = fond `--ecume` et liseré `--brique-texte` de 4px.
 - **Épingle** : étiquette `--fond` avec point de couleur ; active = fond `--brique`, halo blanc.
+- **Comparaison** : deux à quatre favoris. Le critère au-dessus, une valeur par colonne ; pas de défilement de côté sur téléphone. Le meilleur est signalé par un mot en `--pin`, seulement s'il est seul et comparable (frais compris).
 - **Alerte** : fond `--alerte`, rayon 6px.
 
 ## 5. Mise en page
 - Ordinateur : panneau de 420px à gauche, carte à droite, en-tête au-dessus du panneau.
 - Jusqu'à 760px : carte ou liste en plein écran, bouton flottant pour basculer, aperçu en bas.
+- La liste suit la zone visible dès que le visiteur déplace la carte. La case « Seulement la zone visible » et le bouton en bas de liste permettent d'annuler, et ce choix est respecté ensuite.
 - Espacement courant : 6, 8, 10, 12, 16px.
 - Rayons : 8px (contrôles), 14px (aperçu, fenêtre).
 
@@ -63,7 +65,7 @@ Peu d'ombres, réservées à ce qui flotte sur la carte (épingles, bouton, aper
 
 ## 7. Règles
 - Ne pas changer le fonctionnement, les textes, les identifiants HTML ni les clés de stockage.
-- Tout reste dans `index.html`, sans compilation ni nouvelle dépendance ; à part : `lib/` (bibliothèques et police), les icônes et l'image de partage. Rien n'est chargé d'un autre site, sauf les fonds de carte et la recherche d'adresse.
+- Tout reste dans `index.html`, sans compilation ni nouvelle dépendance ; à part : `annonces.js` (les données), `lib/` (bibliothèques et police), les icônes et l'image de partage. Rien n'est chargé d'un autre site, sauf les fonds de carte et la recherche d'adresse.
 - La couleur ne doit pas être le seul indice d'un état : garder le texte associé.
 - Contraste du texte : 4,5:1 minimum.
 - Cibles tactiles de 44px de haut (exception : jours du calendrier sur écran très bas).

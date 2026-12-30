@@ -7,7 +7,7 @@ import { demarrer, ouvrir, RACINE } from './aide.mjs';
 let site;
 before(async () => (site = await demarrer()));
 after(() => site.arreter());
-const nombre = async (page) => Number((await page.locator('#compte').textContent()).replace(/\D/g, ''));
+const nombre = async (page) => parseInt(await page.locator('#compte').textContent());
 /** Les annonces retenues par les filtres, telles que la page les a calculées. */
 const retenues = (page) => page.evaluate(() => visibles.map(({ id, cap, p, mini, s, v }) => ({ id, cap, p, mini, s, v })));
 
@@ -110,6 +110,62 @@ test('lien reçu : les favoris s’ouvrent ; du code ou un lien piégé ne passe
   await fermer();
 });
 
+test('la liste suit la carte dès qu’on la déplace, et le refus est respecté', async () => {
+  const { page, pannes, fermer } = await ouvrir(site);
+  const tout = await nombre(page);
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.waitForTimeout(400);
+  assert.equal(await page.isChecked('#zone'), false, 'changer la taille de la fenêtre ne filtre pas');
+  const zoomer = async () => {
+    await page.click('.leaflet-control-zoom-in');
+    await page.waitForTimeout(700);
+  };
+  await zoomer();
+  await zoomer();
+  await page.waitForFunction((n) => visibles.length < n, tout);
+  assert.ok(await page.isChecked('#zone'));
+  assert.match(await page.locator('#compte').textContent(), new RegExp(`sur ${tout}$`));
+  assert.equal(await page.evaluate(() => visibles.every((x) => map.getBounds().contains([x.la, x.lo]))), true);
+  await page.click('#tout');
+  assert.equal(await nombre(page), tout);
+  await zoomer();
+  assert.equal(await page.isChecked('#zone'), false);
+  assert.equal(await nombre(page), tout);
+  await page.click('#list .fiche .nom');
+  await page.waitForTimeout(700);
+  assert.equal(await page.isChecked('#zone'), false, 'ouvrir une fiche ne filtre pas');
+  assert.deepEqual(pannes, []);
+  await fermer();
+});
+
+test('comparer : jusqu’à quatre favoris, avec les frais des agences dans le total', async () => {
+  const { page, pannes, fermer } = await ouvrir(site, { mobile: true });
+  const attendus = await page.evaluate(() => {
+    const l = [D.find((x) => x.s === 'Airbnb' && x.p), D.find((x) => x.s === 'AJP Immobilier' && x.p && /^25 € de dossier \+ 100 €/.test(x.frais)), D.find((x) => x.s === 'Orpi'), ...D.filter((x) => x.s === 'Airbnb' && x.p).slice(5, 7)];
+    localStorage.setItem('soulac-favoris', JSON.stringify(l.map((x) => x.id)));
+    return eur(l[1].p + 125);
+  });
+  await page.reload();
+  await page.click('#bascule');
+  await page.click('#fav');
+  await page.click('#comparer');
+  assert.equal(await page.locator('.compa thead th').count(), 4);
+  await page.click('#choix summary');
+  assert.equal(await page.locator('#choix input:disabled').count(), 1, 'pas de cinquième');
+  const agence = page.locator('#choix label', { hasText: await page.evaluate(() => D.find((x) => x.s === 'AJP Immobilier' && x.p && /^25 € de dossier \+ 100 €/.test(x.frais)).n) }).locator('input');
+  if (!(await agence.isChecked())) {
+    await page.locator('#choix input:checked').first().uncheck();
+    await agence.check();
+  }
+  assert.ok((await page.locator('.compa b').allTextContents()).includes(attendus));
+  while ((await page.locator('#choix input:checked').count()) > 2) await page.locator('#choix input:checked:enabled').first().uncheck();
+  assert.equal(await page.locator('#choix input:checked:disabled').count(), 2, 'au moins deux');
+  assert.ok(await page.evaluate(() => $('comparaison').scrollWidth <= $('comparaison').clientWidth));
+  await page.click('#fermer-compa');
+  assert.deepEqual(pannes, []);
+  await fermer();
+});
+
 for (const sombre of [false, true])
   for (const mobile of [false, true])
     test(`contrastes et largeur : thème ${sombre ? 'sombre' : 'clair'}, ${mobile ? 'téléphone' : 'ordinateur'}`, async () => {
@@ -132,6 +188,16 @@ for (const sombre of [false, true])
       await page.click('#dates');
       await page.click('#ouvrir-ajout');
       await controler('ajout');
+      await page.click('#fermer-ajout');
+      await page.evaluate(() => {
+        visibles.slice(0, 4).forEach((x) => favs.add(x.id));
+      });
+      await page.evaluate(() => {
+        favSeuls = true;
+        dessiner();
+      });
+      await page.click('#comparer');
+      await controler('comparaison');
       assert.deepEqual(pannes, []);
       await fermer();
     });

@@ -2,6 +2,15 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Locations à Soulac et alentours - été 2027</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="Les locations de vacances à Soulac, au Verdon, à Grayan et à Montalivet, avec leurs prix et leurs semaines libres.">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Locations à Soulac et alentours, été 2027">
+<meta property="og:description" content="Les locations de vacances à Soulac, au Verdon, à Grayan et à Montalivet, avec leurs prix et leurs semaines libres.">
+<meta property="og:url" content="https://tortachi.github.io/carte-soulac/">
+<meta property="og:image" content="https://tortachi.github.io/carte-soulac/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icone-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Soulac 2027">
 <meta name="theme-color" content="#0b4f5c" media="(prefers-color-scheme:light)">
 <meta name="theme-color" content="#0f5563" media="(prefers-color-scheme:dark)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..750&display=swap">
@@ -12,7 +21,7 @@
 /* Le soir : volets et brique gardent leur couleur en aplat ; en texte, ils s'éclaircissent. */
 @media(prefers-color-scheme:dark){:root{--volet:#0f5563;--volet-vif:#176c7d;--action:#86cfdb;--fond:#0f2027;--ecume:#1a3139;--encre:#e4eef0;--gris:#a5babf;--brique-texte:#ff9d8c;--pin:#74d8a4;--trait:#2c454d;--bord:#71888f;--eteint:#5d747b;--alerte:#43361a;--mer:#16303a;--focus:#f0b34a}
 .leaflet-tile-pane{filter:brightness(.74) saturate(.85)}.point{box-shadow:0 0 0 1px #ffffff80}
-.leaflet-container .leaflet-bar a,.leaflet-container .leaflet-control-layers,.leaflet-container .leaflet-control-attribution{background-color:var(--fond);color:var(--encre)}.leaflet-container .leaflet-control-attribution a{color:var(--action)}.leaflet-container .leaflet-bar a{border-color:var(--trait)}.leaflet-container .leaflet-control-layers-toggle{background-color:#dbe7ea;border-radius:4px}}
+.leaflet-container .leaflet-bar a,.leaflet-container .leaflet-control-layers,.leaflet-container .leaflet-control-attribution{background-color:var(--fond);color:var(--encre)}.leaflet-container .leaflet-bar a{border-color:var(--trait)}.leaflet-container .leaflet-control-layers-toggle{background-color:#dbe7ea;border-radius:4px}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);height:100vh;height:100dvh;font:15px/1.4 var(--police);color:var(--encre);display:grid;grid-template:auto minmax(0,1fr)/420px minmax(0,1fr);grid-template-areas:"tete carte" "liste carte"}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -74,7 +83,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--action)}
 .leaflet-marker-icon:hover{z-index:900!important}
 .pin .point{width:8px;height:8px}.groupe{background:var(--volet);color:#fff;text-align:center;border-radius:12px;padding:4px 10px;line-height:1.15}.groupe small{display:block;font-size:11px;font-weight:400}
 .pin.actif{background:var(--brique);color:#fff;font-size:15px;padding:5px 11px;box-shadow:0 0 0 3px #fff,0 3px 10px #12303a80;pointer-events:none}
-.leaflet-control-layers{font-family:var(--police)}.leaflet-container a.leaflet-control-attribution{color:inherit}
+.leaflet-control-layers{font-family:var(--police)}.leaflet-container .leaflet-control-attribution a{color:var(--action);text-decoration:underline}
 #apercu,#bascule{display:none}
 @media(max-width:760px){
 body{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"tete" "corps"}

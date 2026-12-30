@@ -15,4 +15,4 @@ Carte des locations de vacances à Soulac-sur-Mer, au Verdon, à Grayan et à Mo
 
 ## Fonctionnement
 
-Tout est dans `index.html`. Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages.
+Tout est dans `index.html`, sauf les icônes (`icone-*.png`) et l'image des liens partagés (`partage.jpg`). Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages.

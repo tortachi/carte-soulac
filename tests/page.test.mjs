@@ -154,11 +154,11 @@ test('comparer : jusqu’à quatre favoris, avec les frais des agences dans le t
   assert.equal(await page.locator('#choix input:disabled').count(), 1, 'pas de cinquième');
   const agence = page.locator('#choix label', { hasText: await page.evaluate(() => D.find((x) => x.s === 'AJP Immobilier' && x.p && /^25 € de dossier \+ 100 €/.test(x.frais)).n) }).locator('input');
   if (!(await agence.isChecked())) {
-    await page.locator('#choix input:checked').first().uncheck();
-    await agence.check();
+    await page.locator('#choix input:checked').first().click();
+    await agence.click();
   }
   assert.ok((await page.locator('.compa b').allTextContents()).includes(attendus));
-  while ((await page.locator('#choix input:checked').count()) > 2) await page.locator('#choix input:checked:enabled').first().uncheck();
+  while ((await page.locator('#choix input:checked').count()) > 2) await page.locator('#choix input:checked:enabled').first().click();
   assert.equal(await page.locator('#choix input:checked:disabled').count(), 2, 'au moins deux');
   assert.ok(await page.evaluate(() => $('comparaison').scrollWidth <= $('comparaison').clientWidth));
   await page.click('#fermer-compa');

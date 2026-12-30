@@ -63,7 +63,7 @@ Peu d'ombres, réservées à ce qui flotte sur la carte (épingles, bouton, aper
 
 ## 7. Règles
 - Ne pas changer le fonctionnement, les textes, les identifiants HTML ni les clés de stockage.
-- Tout reste dans `index.html`, sans compilation ni nouvelle dépendance ; seules les icônes et l'image de partage sont des fichiers à part.
+- Tout reste dans `index.html`, sans compilation ni nouvelle dépendance ; à part : `lib/` (bibliothèques et police), les icônes et l'image de partage. Rien n'est chargé d'un autre site, sauf les fonds de carte et la recherche d'adresse.
 - La couleur ne doit pas être le seul indice d'un état : garder le texte associé.
 - Contraste du texte : 4,5:1 minimum.
 - Cibles tactiles de 44px de haut (exception : jours du calendrier sur écran très bas).

@@ -15,4 +15,15 @@ Carte des locations de vacances à Soulac-sur-Mer, au Verdon, à Grayan et à Mo
 
 ## Fonctionnement
 
-Tout est dans `index.html`, sauf les icônes (`icone-*.png`) et l'image des liens partagés (`partage.jpg`). Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages.
+La page et ses annonces sont dans `index.html`. À côté : les bibliothèques et la police (`lib/`), les icônes (`icone-*.png`) et l'image des liens partagés (`partage.jpg`). Seuls les fonds de carte (IGN, Esri) et la recherche d'adresse viennent d'ailleurs. Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages.
+
+`lib/` contient Leaflet 1.9.4, Leaflet.markercluster 1.5.3 et Bricolage Grotesque, avec leurs licences.
+
+## Tests
+
+```sh
+npm ci && npx playwright install chromium   # une fois
+npm test
+```
+
+Ils vérifient les annonces (adresses, positions, prix) et, dans un vrai navigateur sans réseau, les filtres, les dates, les favoris, l'ajout d'une annonce, les liens reçus et les contrastes. GitHub les lance à chaque envoi. `PW_NAVIGATEUR_CHEMIN` désigne un Chromium déjà installé.

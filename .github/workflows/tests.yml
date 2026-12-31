@@ -1,8 +1,11 @@
-name: Tests
+name: Tests et publication
 
+# Sur main, le site n'est publié que si les tests passent : en cas d'échec, l'ancienne version reste en ligne.
+# Réglage nécessaire une fois : Settings › Pages › Source = « GitHub Actions ».
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,3 +23,28 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm test
+
+  publication:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Seulement les fichiers du site, sans les tests ni les outils
+      - run: mkdir _site && cp -r index.html annonces.js lib icone-*.png partage.jpg _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploiement
+        uses: actions/deploy-pages@v5

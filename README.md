@@ -15,7 +15,7 @@ Carte des locations de vacances à Soulac-sur-Mer, au Verdon, à Grayan et à Mo
 
 ## Fonctionnement
 
-La page est dans `index.html` et les annonces dans `annonces.js`, une par ligne. À côté : les bibliothèques et la police (`lib/`), les icônes (`icone-*.png`) et l'image des liens partagés (`partage.jpg`). Seuls les fonds de carte (IGN, Esri) et la recherche d'adresse viennent d'ailleurs. Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages.
+La page est dans `index.html` et les annonces dans `annonces.js`, une par ligne. À côté : les bibliothèques et la police (`lib/`), les icônes (`icone-*.png`) et l'image des liens partagés (`partage.jpg`). Seuls les fonds de carte (IGN, Esri) et la recherche d'adresse viennent d'ailleurs. Chaque envoi dans la branche `main` met le site à jour avec GitHub Pages, si les tests passent ; sinon, l'ancienne version reste en ligne. Un nouveau fichier du site est à ajouter à la liste copiée par `.github/workflows/tests.yml`.
 
 `lib/` contient Leaflet 1.9.4, Leaflet.markercluster 1.5.3 et Bricolage Grotesque, avec leurs licences.
 
